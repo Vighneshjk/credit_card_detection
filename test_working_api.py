@@ -34,6 +34,7 @@ def test_api():
     print("\n2️⃣ Testing Fraud Prediction...")
     
     # Sample transaction features (exactly 30 values)
+    # This is a typical pattern for fraudulent transactions
     test_fraud_features = [
         -2.312, 1.951, -1.609, 3.998, -0.522, -1.426, -2.003, 1.191,
         0.123, -3.445, 0.715, -0.456, -2.312, 0.478, 1.235,

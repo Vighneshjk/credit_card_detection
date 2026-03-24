@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1890ff;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .chart-title {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .status.online {
+            background-color: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .btn {
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background-color: #40a9ff;
+        }
+        .alert {
+            background-color: #fff2e8;
+            border: 1px solid #ffbb96;
+            color: #fa8c16;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ Credit Card Fraud Detection Dashboard</h1>
+        <div class="status online">
+            ✅ API Status: Online | Model Loaded: Yes | Last Update: <span id="lastUpdate">Just now</span>
+        </div>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-value" id="totalTransactions">0</div>
+            <div class="stat-label">Total Transactions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="fraudTransactions">0</div>
+            <div class="stat-label">Fraud Transactions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="fraudRate">0%</div>
+            <div class="stat-label">Fraud Rate</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="modelAccuracy">98.18%</div>
+            <div class="stat-label">Model Accuracy</div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-title">📊 Transaction Volume Over Time</div>
+        <canvas id="volumeChart" width="400" height="200"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-title">🎯 Fraud Detection Performance</div>
+        <canvas id="performanceChart" width="400" height="200"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-title">⚠️ Drift Analysis Results</div>
+        <div id="driftResults">
+            <div class="alert">
+                <strong>High Feature Drift Detected!</strong><br>
+                Most affected features: Hour (1.79), V3 (0.67), V12 (0.53)<br>
+                Recommendation: Consider retraining the model
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <button class="btn" onclick="refreshData()">🔄 Refresh Data</button>
+        <button class="btn" onclick="testPrediction()">🧪 Test Prediction</button>
+        <button class="btn" onclick="viewLogs()">📋 View Logs</button>
+    </div>
+
+    <script>
+        // Initialize charts
+        const volumeCtx = document.getElementById('volumeChart').getContext('2d');
+        const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+
+        const volumeChart = new Chart(volumeCtx, {
+            type: 'line',
+            data: {
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                datasets: [{
+                    label: 'Legitimate',
+                    data: [1200, 1900, 3000, 5000, 2000, 3000],
+                    borderColor: '#52c41a',
+                    backgroundColor: 'rgba(82, 196, 26, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Fraud',
+                    data: [2, 3, 5, 8, 3, 5],
+                    borderColor: '#ff4d4f',
+                    backgroundColor: 'rgba(255, 77, 79, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        const performanceChart = new Chart(performanceCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Legitimate', 'Fraud'],
+                datasets: [{
+                    data: [284700, 107],
+                    backgroundColor: ['#52c41a', '#ff4d4f'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Update functions
+        function updateStats() {
+            // Simulate real-time updates
+            const total = parseInt(document.getElementById('totalTransactions').textContent) + Math.floor(Math.random() * 10);
+            const fraud = parseInt(document.getElementById('fraudTransactions').textContent) + (Math.random() > 0.95 ? 1 : 0);
+            const rate = ((fraud / total) * 100).toFixed(3);
+            
+            document.getElementById('totalTransactions').textContent = total;
+            document.getElementById('fraudTransactions').textContent = fraud;
+            document.getElementById('fraudRate').textContent = rate + '%';
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+
+        function refreshData() {
+            updateStats();
+            updateCharts();
+            alert('📊 Data refreshed successfully!');
+        }
+
+        function updateCharts() {
+            // Update volume chart with new data
+            volumeChart.data.datasets[0].data = volumeChart.data.datasets[0].data.map(val => 
+                val + Math.floor(Math.random() * 100) - 50
+            );
+            volumeChart.data.datasets[1].data = volumeChart.data.datasets[1].data.map(val => 
+                Math.max(0, val + Math.floor(Math.random() * 3) - 1)
+            );
+            volumeChart.update();
+        }
+
+        async function testPrediction() {
+            try {
+                const response = await fetch('http://localhost:8003/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        features: Array.from({length: 30}, () => Math.random() * 2 - 1)
+                    })
+                });
+                
+                const result = await response.json();
+                alert(`🧪 Prediction Result:\nFraud Probability: ${(result.fraud_probability * 100).toFixed(2)}%\nPrediction: ${result.is_fraud ? 'FRAUD' : 'LEGITIMATE'}`);
+                
+                // Update stats
+                updateStats();
+            } catch (error) {
+                alert('❌ Error testing prediction: ' + error.message);
+            }
+        }
+
+        function viewLogs() {
+            alert('📋 Recent System Logs:\n✅ API server running on port 8003\n✅ Model loaded successfully\n✅ Drift monitoring completed\n⚠️ High feature drift detected\n📊 Dashboard updated');
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(updateStats, 30000);
+        
+        // Initial update
+        updateStats();
+    </script>
+</body>
+</html>

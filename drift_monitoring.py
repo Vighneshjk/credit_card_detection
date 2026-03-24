@@ -18,10 +18,8 @@ from src.data.preprocessing import preprocess_data
 from src.data.data_splitting import prepare_data_splits
 from src.models.persistence import load_all_artifacts
 
-from evidently.report import Report
-from evidently.metric_preset import DataDriftPreset, ClassificationPreset
-from evidently.ui.dashboard import Dashboard
-from evidently.ui.workspace import Workspace
+from evidently import Report
+from evidently.presets import DataDriftPreset, ClassificationPreset
 
 # Configure logging
 logging.basicConfig(

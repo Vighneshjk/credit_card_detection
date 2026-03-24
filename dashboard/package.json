@@ -1,0 +1,43 @@
+{
+  "name": "fraud-detection-dashboard",
+  "version": "1.0.0",
+  "description": "Real-time fraud detection monitoring dashboard",
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1",
+    "axios": "^1.4.0",
+    "recharts": "^2.6.2",
+    "antd": "^5.5.0",
+    "@ant-design/icons": "^5.1.4",
+    "socket.io-client": "^4.6.2",
+    "moment": "^2.29.4",
+    "react-router-dom": "^6.10.0",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.6",
+    "@types/react-dom": "^18.2.4",
+    "@types/styled-components": "^5.1.26",
+    "typescript": "^5.0.4"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "proxy": "http://localhost:8000"
+}
